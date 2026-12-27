@@ -1,111 +1,129 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>chibebinim</title>
-<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#241030">
-<link href="https://fonts.googleapis.com/css2?family=Limelight&family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0d2b33">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(120% 60% at 50% 0,#4a1f55,#1a0b24 70%) fixed #1a0b24;color:#f7ecd9;font:16px Outfit,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 40px;min-height:100vh}
-main{max-width:900px;margin:auto;padding:0 14px}h1{font:400 34px Limelight,serif;color:#f2c46d;text-align:center;margin:18px 0 6px;text-shadow:0 0 18px #f2a93b88}
-.bulbs{height:8px;background:radial-gradient(circle,#ffe7a8 3px,transparent 4px) 0 0/22px 8px;margin-bottom:12px}
-nav{display:flex;gap:6px;margin:8px 0}button,input,select{font:inherit;color:inherit;border:1px solid #f2c46d55;border-radius:10px;background:#ffffff0f;padding:8px 12px}
-button{cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid #f2c46d}nav button{flex:1}.on{background:#f2c46d;color:#2a1033;font-weight:600}option{color:#000}
-.row{display:flex;gap:6px;margin:8px 0}.row input{flex:1;min-width:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:12px}
-.card{background:#ffffff0d;border:1px solid #f2c46d33;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:.35s}
-.card.bye{transform:scale(.7) rotate(-4deg);opacity:0}.poster{aspect-ratio:2/3;background:#3a1a47 center/cover;position:relative;display:grid;place-items:center;text-align:center}
-.badge{position:absolute;top:8px;left:8px;background:#e8435a;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:600}
-.info{padding:8px;display:flex;flex-direction:column;gap:6px;font-size:14px}.info b{font-size:15px}.dim{opacity:.7}
-.ep{display:flex;align-items:center;justify-content:space-between}.ep button,.stars button{padding:2px 10px}.stars button{border:0;background:none;padding:0 2px;color:#f2c46d;font-size:20px}
-#results div{display:flex;gap:10px;align-items:center;padding:6px;border-bottom:1px solid #ffffff1a;cursor:pointer}#results img{width:44px}
-dialog{background:#2a1236;color:inherit;border:1px solid #f2c46d;border-radius:16px;width:min(92vw,420px)}dialog input{width:100%;margin:4px 0 10px}
-.foot{display:flex;justify-content:space-between;align-items:center;margin-top:24px;font-size:13px}
-@media(prefers-reduced-motion:reduce){.card{transition:none}}
-</style></head><body><main>
-<h1>chibebinim</h1><div class="bulbs"></div>
-<nav id="tabs"></nav><nav id="subs"></nav>
-<form class="row" id="add"><input id="q" placeholder="Search to add a title" autocomplete="off"><button>Add</button></form>
-<div id="results"></div>
-<div class="row"><input id="filter" placeholder="Filter my list"><button id="surprise">Surprise Me</button></div>
-<div class="grid" id="grid"></div>
-<div class="foot"><span id="status"></span><button id="gear">Settings</button></div>
-</main>
-<dialog id="set">
-<label>TMDB API key<input id="k" type="password"></label>
-<label>Apps Script URL<input id="u"></label>
-<label>Sync password<input id="p" type="password"></label>
-<div class="row"><button id="save">Save</button><button id="exp">Export</button><button id="imp">Import</button><button id="close">Close</button></div>
+*{box-sizing:border-box}body{margin:0;background:#0d2b33;color:#f6e9cc;font:16px 'Bricolage Grotesque',system-ui,sans-serif;padding:env(safe-area-inset-top) 0 110px}
+.wrap{max-width:620px;margin:auto;padding:0 14px}button,input,textarea{font:inherit;color:inherit;background:#ffffff14;border:0;border-radius:12px;padding:10px 14px}button{cursor:pointer}:focus-visible{outline:2px solid #ff6b4a}
+header{display:flex;justify-content:space-between;align-items:center}h1{font-size:40px;font-weight:800;letter-spacing:-2px;margin:16px 0}h1 i{color:#ff6b4a;font-style:normal}
+.chips{display:flex;gap:8px;margin-bottom:12px}.on{background:#f6e9cc;color:#0d2b33;font-weight:600}#filter{flex:1;min-width:0}
+.t{display:flex;height:126px;margin-bottom:12px;background:#f6e9cc;color:#18242a;border-radius:14px;cursor:pointer;transition:.35s}
+.t img,.t .no{width:84px;height:126px;object-fit:cover;border-radius:14px 0 0 14px;background:#c9b88f;flex:none}
+.t .mid{flex:1;min-width:0;padding:12px;display:flex;flex-direction:column;gap:4px;font-size:13px}.mid b{font-size:19px;line-height:1.1;overflow:hidden;max-height:2.2em}
+.stub{width:62px;flex:none;border-radius:0 14px 14px 0;color:inherit;background:none;border-left:3px dashed #0d2b33;font-size:26px;position:relative}
+.stub:before,.stub:after{content:"";position:absolute;left:-10px;width:18px;height:18px;border-radius:50%;background:#0d2b33}.stub:before{top:-9px}.stub:after{bottom:-9px}
+.t.bye .stub{transform:translate(30px,24px) rotate(24deg);opacity:0;transition:.4s}.t.bye{opacity:.3}
+.new{background:#ff6b4a;color:#fff;border-radius:6px;padding:0 8px;align-self:start}
+nav{position:fixed;bottom:0;left:0;right:0;background:#081d23;display:flex;justify-content:center;align-items:center;gap:6px;padding:10px 8px calc(10px + env(safe-area-inset-bottom))}
+nav button{background:none;padding:10px}nav .on{background:#ffffff1f;color:#f6e9cc}nav .plus{background:#ff6b4a;color:#fff;font-size:30px;width:60px;height:60px;border-radius:50%;padding:0;margin-left:8px}
+#page{position:fixed;inset:0;z-index:5;background:#0d2b33;overflow:auto;padding-bottom:40px}[hidden]{display:none!important}
+.bg{position:absolute;top:0;left:0;right:0;height:420px;background:center/cover;filter:blur(24px) brightness(.55);transform:scale(1.15)}
+.hero{overflow:hidden;position:relative;text-align:center;padding:calc(14px + env(safe-area-inset-top)) 14px 20px}.hero>*:not(.bg){position:relative}
+.hero img{width:170px;border-radius:14px;box-shadow:0 18px 40px #0009}.hero h2{font-size:30px;margin:12px 0 4px;line-height:1.1}.back{position:absolute!important;left:12px;top:calc(12px + env(safe-area-inset-top))}
+.row{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap;justify-content:center}.big{background:#ff6b4a;color:#fff;font-weight:800;flex:1}
+textarea{width:100%}.sea{width:100%;text-align:left;margin-top:8px;display:flex;justify-content:space-between}
+.ep{display:flex;gap:10px;align-items:center;padding:8px 4px;border-bottom:1px solid #ffffff1a}.ep span{flex:1}.ep small{display:block;opacity:.6}
+.tick{width:40px;height:40px;border-radius:50%;flex:none;padding:0}.tick.on{background:#3ddc84;color:#062b17}
+.hit{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin-top:8px}.hit img{width:46px;border-radius:6px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div class="wrap"><header><h1>chibebinim<i>.</i></h1><button id="gear" aria-label="Settings">⚙</button></header>
+<div class="chips" id="chips"></div><div class="chips"><input id="filter" placeholder="Find in my list"><button id="dice" aria-label="Surprise me">🎲</button></div>
+<div id="list"></div><small id="status"></small></div>
+<nav id="nav"></nav><div id="page" hidden></div>
 <input type="file" id="file" accept=".json" hidden>
-<p class="dim">This product uses the TMDB API but is not endorsed or certified by TMDB.</p></dialog>
-<dialog id="pick"></dialog>
 <script>
 const $=id=>document.getElementById(id);
 const load=(k,d)=>{try{return JSON.parse(localStorage[k])??d}catch(e){return d}};
 const keep=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){}};
-let items=load('wl_items',[]),info=load('wl_info',{}),cfg=load('wl_cfg',{}),tab='movie',sub='todo',found=[],timer,busy=false,again=false;
+let items=load('wl_items',[]),info=load('wl_info2',{}),cfg=load('wl_cfg',{}),tab='movie',sub='todo',found=[],open=new Set,timer,busy,again,q='';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const today=()=>new Date().toLocaleDateString('sv');
-const api=async(path,q='')=>{const r=await fetch(`https://api.themoviedb.org/3/${path}?api_key=${encodeURIComponent(cfg.k)}${q}`);if(!r.ok)throw 0;return r.json()};
+const img=(p,w)=>/^\/[\w.-]+$/.test(p)?`https://image.tmdb.org/t/p/w${w}${p}`:'';
 const status=t=>$('status').textContent=t;
-function change(it){it.updated=Date.now();keep('wl_items',items);render();clearTimeout(timer);timer=setTimeout(sync,1200)}
-function merge(list){const m=new Map(items.map(i=>[i.id,i]));for(const i of list){if(i&&i.id&&(!m.has(i.id)||i.updated>m.get(i.id).updated))m.set(i.id,i)}items=[...m.values()];keep('wl_items',items)}
+const api=async(path,x='')=>{const r=await fetch(`https://api.themoviedb.org/3/${path}?api_key=${encodeURIComponent(cfg.k)}${x}`);if(!r.ok)throw 0;return r.json()};
+function change(i){i.updated=Date.now();keep('wl_items',items);draw();clearTimeout(timer);timer=setTimeout(sync,1200)}
+function merge(l){const m=new Map(items.map(i=>[i.id,i]));for(const i of l)if(i?.id&&(!m.has(i.id)||i.updated>m.get(i.id).updated))m.set(i.id,i);items=[...m.values()];keep('wl_items',items)}
 async function sync(){
- if(!cfg.u||!cfg.p){status('Saved on this device only');return}
+ if(!cfg.u||!cfg.p)return status('Saved on this device only');
  if(busy){again=true;return}busy=true;status('Syncing…');
  try{const r=await(await fetch(cfg.u,{method:'POST',body:JSON.stringify({password:cfg.p,items})})).json();
-  if(r.error){status(r.error)}else{merge(r.items);render();status('Synced');refresh()}
- }catch(e){status('Sync failed: '+e.name+': '+e.message)}
+  if(r.error)status(r.error);else{merge(r.items);status('Synced');draw();refresh()}
+ }catch(e){status('Sync failed: '+e.message)}
  busy=false;if(again){again=false;sync()}}
-async function refresh(){
- if(!cfg.k)return;
- for(const i of items.filter(i=>i.type==='tv'&&i.tmdb&&!i.deleted)){
-  if(info[i.id]&&Date.now()-info[i.id].at<216e5)continue;
-  try{const d=await api('tv/'+i.tmdb);info[i.id]={at:Date.now(),next:d.next_episode_to_air,last:d.last_episode_to_air};keep('wl_info',info);render()}catch(e){}
- }}
-const isNew=i=>{const l=info[i.id]?.last;return !!l?.air_date&&Date.now()-new Date(l.air_date)<12096e5&&(l.season_number>i.s||(l.season_number===i.s&&l.episode_number>i.e))};
-const epText=x=>`S${x.season_number} E${x.episode_number}, ${esc(x.air_date)}`;
-function render(){
- const nav=(el,list,cur)=>$(el).innerHTML=list.map(([v,t])=>`<button data-${el}="${v}" class="${v===cur?'on':''}">${t}</button>`).join('');
- nav('tabs',[['movie','Movies'],['tv','Series']],tab);
- nav('subs',[['todo','To Watch'],['done','Watched'],...(tab==='tv'?[['soon','Coming Soon']]:[])],sub);
- const f=$('filter').value.toLowerCase();
- let list=items.filter(i=>!i.deleted&&i.type===tab&&i.title.toLowerCase().includes(f));
- if(sub==='soon')list=list.filter(i=>info[i.id]?.next?.air_date>=today()).sort((a,b)=>info[a.id].next.air_date.localeCompare(info[b.id].next.air_date));
- else list=list.filter(i=>!!i.watched===(sub==='done')).sort((a,b)=>b.updated-a.updated);
- $('grid').innerHTML=list.map(i=>{const n=info[i.id]?.next;return `<article class="card" data-id="${esc(i.id)}">
- <div class="poster" style="${/^\/[\w.-]+$/.test(i.poster)?`background-image:url(https://image.tmdb.org/t/p/w342${i.poster})`:''}">${i.poster?'':esc(i.title)}${i.type==='tv'&&isNew(i)?'<span class="badge">New Episode</span>':''}</div>
- <div class="info"><b>${esc(i.title)}</b><span class="dim">${esc(i.year)} ${i.score?'⭐ '+esc(i.score):''}</span>
- ${i.note?`<span>${esc(i.note)}</span>`:''}${n?`<span>Next: ${epText(n)}</span>`:''}
- ${i.type==='tv'?['s','e'].map(k=>`<div class="ep">${k==='s'?'Season':'Episode'} ${+i[k]}<span><button data-a="${k}-">−</button> <button data-a="${k}+">+</button></span></div>`).join(''):''}
- ${i.watched?`<span class="dim">Watched ${esc(i.watched)}</span><div class="stars">${[1,2,3,4,5].map(x=>`<button data-a="r${x}">${x<=i.rating?'★':'☆'}</button>`).join('')}</div>`:''}
- <button data-a="w" class="${i.watched?'':'on'}">${i.watched?'Move back':'Watched'}</button>
- <div class="row"><button data-a="n">Note</button><button data-a="x">Delete</button></div></div></article>`}).join('')||'<p class="dim">Nothing here yet.</p>';
-}
-function addItem(o){const id=o.tmdb?tab+'-'+o.tmdb:'m'+Date.now();const old=items.find(i=>i.id===id);
- let it=old;if(old&&!old.deleted){status('Already in your list')}else{it={id,type:tab,s:1,e:0,rating:0,watched:'',note:'',...o,deleted:false};items=items.filter(i=>i.id!==id).concat(it);sub='todo';change(it);refresh()}
- $('results').innerHTML='';$('q').value=''}
-$('add').onsubmit=async ev=>{ev.preventDefault();const q=$('q').value.trim();if(!q)return;
- if(!cfg.k)return addItem({title:q});
- try{found=(await api('search/'+tab,'&query='+encodeURIComponent(q))).results.slice(0,6)}catch(e){found=[];status('Search failed. Check API key or internet')}
- $('results').innerHTML=found.map((r,n)=>`<div data-n="${n}">${r.poster_path?`<img src="https://image.tmdb.org/t/p/w92${esc(r.poster_path)}" alt="">`:''}<span>${esc(r.title||r.name)} (${esc((r.release_date||r.first_air_date||'').slice(0,4))})</span></div>`).join('')+`<div data-n="-1">Add “${esc(q)}” without poster</div>`};
-$('results').onclick=ev=>{const d=ev.target.closest('[data-n]');if(!d)return;const r=found[d.dataset.n];
- addItem(r?{tmdb:r.id,title:r.title||r.name,poster:r.poster_path||'',year:(r.release_date||r.first_air_date||'').slice(0,4),score:r.vote_average?r.vote_average.toFixed(1):''}:{title:$('q').value.trim()})};
-$('tabs').onclick=ev=>{const v=ev.target.dataset.tabs;if(v){tab=v;sub='todo';$('results').innerHTML='';render()}};
-$('subs').onclick=ev=>{const v=ev.target.dataset.subs;if(v){sub=v;render()}};
-$('grid').onclick=ev=>{const a=ev.target.dataset.a;if(!a)return;const card=ev.target.closest('.card'),i=items.find(x=>x.id===card.dataset.id);
- if(a==='w'){card.classList.add('bye');setTimeout(()=>{i.watched=i.watched?'':today();change(i)},350);return}
- if(a==='x'){if(ev.target.textContent!=='Tap again'){ev.target.textContent='Tap again';return}i.deleted=true}
- else if(a==='n'){const box=document.createElement('input');box.value=i.note;box.placeholder='Note, then press Enter';ev.target.replaceWith(box);box.focus();box.onchange=()=>{i.note=box.value;change(i)};return}
- else if(a[0]==='r')i.rating=+a[1];
- else i[a[0]]=Math.max(a[0]==='s'?1:0,i[a[0]]+(a[1]==='+'?1:-1));
- change(i)};
-$('filter').oninput=render;
-$('surprise').onclick=()=>{const l=items.filter(i=>!i.deleted&&i.type===tab&&!i.watched);const i=l[Math.random()*l.length|0];$('pick').innerHTML=`<h2>${i?esc(i.title):'Your list is empty'}</h2><form method="dialog"><button>OK</button></form>`;$('pick').showModal()};
-$('gear').onclick=()=>{for(const k of['k','u','p'])$(k).value=cfg[k]||'';$('set').showModal()};
-$('save').onclick=()=>{cfg={k:$('k').value.trim(),u:$('u').value.trim(),p:$('p').value};keep('wl_cfg',cfg);$('set').close();sync();refresh()};
-$('close').onclick=()=>$('set').close();
-$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(items)],{type:'application/json'}));a.download='watchlist-backup.json';a.click()};
-$('imp').onclick=()=>$('file').click();
-$('file').onchange=async()=>{try{merge(JSON.parse(await $('file').files[0].text()));render();sync();$('set').close()}catch(e){status('That file is not a valid backup')}};
+async function get(key,path){
+ if(!cfg.k||info[key]&&Date.now()-info[key].at<216e5)return;
+ try{info[key]={at:Date.now(),d:await api(path)};keep('wl_info2',info);draw()}catch(e){}}
+const details=i=>i.tmdb&&get(i.id,i.type+'/'+i.tmdb);
+async function refresh(){for(const i of items)if(!i.deleted&&i.type==='tv')await details(i)}
+const has=(i,s,e)=>i.seen?.[s]?.includes(e);
+const count=i=>Object.entries(i.seen||{}).reduce((n,[s,l])=>n+(+s?l.length:0),0);
+function card(i){const d=info[i.id]?.d,last=d?.last_episode_to_air,next=d?.next_episode_to_air;
+ const isNew=last?.air_date&&Date.now()-new Date(last.air_date)<12096e5&&!has(i,last.season_number,last.episode_number);
+ return `<div class="t" data-id="${esc(i.id)}">${img(i.poster,185)?`<img src="${img(i.poster,185)}" alt="">`:'<div class="no"></div>'}<div class="mid"><b>${esc(i.title)}</b>
+ <span>${esc(i.year)} ${i.score?'★ '+esc(i.score):''}</span>${isNew?'<span class="new">New episode</span>':''}
+ ${sub==='soon'?`<span>S${next.season_number} E${next.episode_number} on ${esc(next.air_date)}</span>`:i.type==='tv'&&d?`<progress max="${d.number_of_episodes}" value="${count(i)}"></progress><span>${count(i)} of ${d.number_of_episodes} episodes</span>`:''}</div>
+ <button class="stub" data-w aria-label="Watched">${i.watched?'↺':'✓'}</button></div>`}
+function draw(){
+ const btn=(a,v,t,c)=>`<button data-${a}="${v}" class="${v===c?'on':''}">${t}</button>`;
+ $('nav').innerHTML=btn('tab','movie','Movies',sub==='soon'?'':tab)+btn('tab','tv','Series',sub==='soon'?'':tab)+btn('tab','soon','Upcoming',sub==='soon'?'soon':'')+'<button class="plus" data-add aria-label="Add">+</button>';
+ $('chips').innerHTML=sub==='soon'?'':btn('sub','todo','To watch',sub)+btn('sub','done','Watched',sub);
+ const f=$('filter').value.toLowerCase(),nx=i=>info[i.id]?.d?.next_episode_to_air?.air_date;
+ let l=items.filter(i=>!i.deleted&&i.title.toLowerCase().includes(f));
+ l=sub==='soon'?l.filter(i=>nx(i)>=today()).sort((a,b)=>nx(a).localeCompare(nx(b))):l.filter(i=>i.type===tab&&!!i.watched===(sub==='done')).sort((a,b)=>b.updated-a.updated);
+ $('list').innerHTML=l.map(card).join('')||'<p>Nothing here yet. Tap + when someone recommends something.</p>';
+ page()}
+function page(){
+ const h=decodeURIComponent(location.hash.slice(1)),p=$('page');
+ if(h==='add'){if(!$('q')){p.innerHTML=`<div class="wrap"><div class="row"><button data-back>←</button><input id="q" placeholder="Movie or series name" autocomplete="off" style="flex:1"></div><div id="hits"></div></div>`;p.hidden=false;$('q').focus();$('q').oninput=search}return}
+ if(h==='set'){if(!$('k')){p.innerHTML=`<div class="wrap"><button data-back>←</button><h2>Settings</h2>${[['k','TMDB API key','password'],['u','Apps Script URL','text'],['p','Sync password','password']].map(([k,t,y])=>`<p>${t}<input id="${k}" type="${y}" value="${esc(cfg[k])}" style="width:100%"></p>`).join('')}<div class="row"><button class="big" data-save>Save</button><button data-exp>Export</button><button data-imp>Import</button></div><small>This product uses the TMDB API but is not endorsed or certified by TMDB.</small></div>`;p.hidden=false}return}
+ const i=items.find(x=>x.id===h&&!x.deleted);
+ if(!i){p.hidden=true;p.innerHTML='';return}
+ if(document.activeElement?.id==='note')return;
+ const top=p.scrollTop,d=info[i.id]?.d,time=d?.runtime?d.runtime+' min':'';
+ p.innerHTML=`<div class="hero"><div class="bg" style="background-image:url(${img(i.poster,342)})"></div><button class="back" data-back>←</button>${img(i.poster,342)?`<img src="${img(i.poster,342)}" alt="">`:''}<h2>${esc(i.title)}</h2><div>${[i.year,i.score&&'★ '+i.score,time,d?.genres?.map(g=>g.name).join(', ')].filter(Boolean).map(esc).join(' | ')}</div></div>
+ <div class="wrap" data-id="${esc(i.id)}"><div class="row"><button class="big" data-w>${i.watched?'Move back to list':'Watched'}</button></div>
+ ${i.watched?`<div class="row">${[1,2,3,4,5].map(n=>`<button data-r="${n}">${n<=i.rating?'★':'☆'}</button>`).join('')}</div>`:''}
+ <p>${esc(d?.overview||(i.tmdb?'Story loads when you are online and the API key is set.':'Saved by name only.'))}</p>
+ <textarea id="note" placeholder="Note, for example who recommended it">${esc(i.note)}</textarea>
+ ${(d?.seasons||[]).filter(s=>s.season_number>0).map(s=>{const n=s.season_number,eps=info[i.id+'/'+n]?.d?.episodes;return `<button class="sea" data-s="${n}"><b>Season ${n}</b><span>${i.seen?.[n]?.length||0}/${s.episode_count} ${open.has(n)?'▴':'▾'}</span></button>`+(open.has(n)?eps?`<div class="row"><button data-all="${n}">Mark season</button></div>`+eps.map(e=>{const out=e.air_date&&e.air_date<=today();return `<div class="ep" style="opacity:${out?1:.45}"><span>${e.episode_number}. ${esc(e.name)}<small>${esc(e.air_date||'No date yet')}</small></span><button class="tick ${has(i,n,e.episode_number)?'on':''}" data-e="${n},${e.episode_number}" ${out?'':'disabled'} aria-label="Watched">✓</button></div>`}).join(''):'<p>Loading…</p>':'')}).join('')}
+ <div class="row">${i.tmdb?'':'<button data-find>Find poster</button>'}<button data-del>Delete</button></div></div>`;
+ p.hidden=false;p.scrollTop=top;
+ $('note').onchange=()=>{i.note=$('note').value;i.updated=Date.now();keep('wl_items',items);sync()}}
+function search(){q=$('q').value.trim();clearTimeout(search.t);search.t=setTimeout(async()=>{const asked=q;let r=[];
+ if(q&&cfg.k)try{r=(await api('search/multi','&query='+encodeURIComponent(q))).results.filter(x=>x.media_type!=='person').slice(0,7)}catch(e){}
+ if(asked!==q||!$('hits'))return;found=r;
+ $('hits').innerHTML=r.map((x,n)=>`<button class="hit" data-n="${n}">${x.poster_path?`<img src="${img(x.poster_path,92)}" alt="">`:''}<span>${esc(x.title||x.name)}<br><small>${x.media_type==='tv'?'Series':'Movie'} ${esc((x.release_date||x.first_air_date||'').slice(0,4))}</small></span></button>`).join('')+(q?`<div class="row"><button data-raw="movie">Save name as movie</button><button data-raw="tv">Save name as series</button></div>`:'')},300)}
+let replacing;
+function add(o){const id=o.tmdb?o.type+'-'+o.tmdb:'m'+Date.now();let i=items.find(x=>x.id===id&&!x.deleted);
+ const old=items.find(x=>x.id===replacing);replacing=null;
+ if(old){old.deleted=true;old.updated=Date.now();o.note=old.note}
+ if(!i){i={id,rating:0,watched:'',note:'',seen:{},deleted:false,...o};items=items.filter(x=>x.id!==id).concat(i)}
+ tab=i.type;sub=i.watched?'done':'todo';change(i);details(i);history.back()}
+onclick=ev=>{const b=ev.target.closest('button,.t');if(!b)return;const D=b.dataset,id=ev.target.closest('[data-id]')?.dataset.id,i=items.find(x=>x.id===id);
+ if(D.tab){if(D.tab==='soon')sub='soon';else{tab=D.tab;sub='todo'}draw()}
+ else if(D.sub){sub=D.sub;draw()}
+ else if('add'in D){replacing=null;location.hash='add'}
+ else if(b.id==='gear')location.hash='set';
+ else if('back'in D)history.back();
+ else if(b.id==='dice'){const l=items.filter(x=>!x.deleted&&!x.watched&&x.type===tab);if(l.length){open.clear();location.hash=l[Math.random()*l.length|0].id}}
+ else if('w'in D){const go=()=>{i.watched=i.watched?'':today();change(i)};if(b.classList.contains('stub')){b.parentNode.classList.add('bye');setTimeout(go,400)}else go()}
+ else if(b.classList.contains('t')){open.clear();location.hash=id;details(i)}
+ else if(D.r){i.rating=+D.r;change(i)}
+ else if(D.s){const n=+D.s;open.has(n)?open.delete(n):open.add(n);get(i.id+'/'+n,`tv/${i.tmdb}/season/${n}`);draw()}
+ else if(D.e){const[n,e]=D.e.split(',').map(Number),l=(i.seen||={})[n]||[];i.seen[n]=l.includes(e)?l.filter(x=>x!==e):[...l,e];change(i)}
+ else if(D.all){const n=+D.all;(i.seen||={})[n]=info[i.id+'/'+n].d.episodes.filter(e=>e.air_date&&e.air_date<=today()).map(e=>e.episode_number);change(i)}
+ else if('del'in D){if(b.textContent!=='Tap again to delete')b.textContent='Tap again to delete';else{i.deleted=true;change(i);history.back()}}
+ else if('find'in D){replacing=id;location.replace('#add');setTimeout(()=>{$('q').value=i.title;search()},50)}
+ else if(D.n){const x=found[D.n];add({type:x.media_type,tmdb:x.id,title:x.title||x.name,poster:x.poster_path||'',year:(x.release_date||x.first_air_date||'').slice(0,4),score:x.vote_average?x.vote_average.toFixed(1):''})}
+ else if(D.raw)add({type:D.raw,title:q,poster:'',year:'',score:''});
+ else if('save'in D){cfg={k:$('k').value.trim(),u:$('u').value.trim(),p:$('p').value};keep('wl_cfg',cfg);history.back();sync();refresh()}
+ else if('exp'in D){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(items)]));a.download='chibebinim-backup.json';a.click()}
+ else if('imp'in D)$('file').click()};
+$('file').onchange=async()=>{try{merge(JSON.parse(await $('file').files[0].text()));draw();sync()}catch(e){status('That file is not a valid backup')}};
+$('filter').oninput=draw;onhashchange=()=>{draw();$('page').scrollTop=0};
 addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync();refresh()}});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
-render();sync();refresh();
+if(location.search==='?add'){history.replaceState(null,'','./');location.hash='add'}else if(location.hash)history.replaceState(null,'','./');
+draw();sync();refresh();
 </script></body></html>

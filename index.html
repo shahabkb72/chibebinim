@@ -1,0 +1,111 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>chibebinim</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#241030">
+<link href="https://fonts.googleapis.com/css2?family=Limelight&family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(120% 60% at 50% 0,#4a1f55,#1a0b24 70%) fixed #1a0b24;color:#f7ecd9;font:16px Outfit,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 40px;min-height:100vh}
+main{max-width:900px;margin:auto;padding:0 14px}h1{font:400 34px Limelight,serif;color:#f2c46d;text-align:center;margin:18px 0 6px;text-shadow:0 0 18px #f2a93b88}
+.bulbs{height:8px;background:radial-gradient(circle,#ffe7a8 3px,transparent 4px) 0 0/22px 8px;margin-bottom:12px}
+nav{display:flex;gap:6px;margin:8px 0}button,input,select{font:inherit;color:inherit;border:1px solid #f2c46d55;border-radius:10px;background:#ffffff0f;padding:8px 12px}
+button{cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid #f2c46d}nav button{flex:1}.on{background:#f2c46d;color:#2a1033;font-weight:600}option{color:#000}
+.row{display:flex;gap:6px;margin:8px 0}.row input{flex:1;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:12px}
+.card{background:#ffffff0d;border:1px solid #f2c46d33;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:.35s}
+.card.bye{transform:scale(.7) rotate(-4deg);opacity:0}.poster{aspect-ratio:2/3;background:#3a1a47 center/cover;position:relative;display:grid;place-items:center;text-align:center}
+.badge{position:absolute;top:8px;left:8px;background:#e8435a;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:600}
+.info{padding:8px;display:flex;flex-direction:column;gap:6px;font-size:14px}.info b{font-size:15px}.dim{opacity:.7}
+.ep{display:flex;align-items:center;justify-content:space-between}.ep button,.stars button{padding:2px 10px}.stars button{border:0;background:none;padding:0 2px;color:#f2c46d;font-size:20px}
+#results div{display:flex;gap:10px;align-items:center;padding:6px;border-bottom:1px solid #ffffff1a;cursor:pointer}#results img{width:44px}
+dialog{background:#2a1236;color:inherit;border:1px solid #f2c46d;border-radius:16px;width:min(92vw,420px)}dialog input{width:100%;margin:4px 0 10px}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:24px;font-size:13px}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+</style></head><body><main>
+<h1>chibebinim</h1><div class="bulbs"></div>
+<nav id="tabs"></nav><nav id="subs"></nav>
+<form class="row" id="add"><input id="q" placeholder="Search to add a title" autocomplete="off"><button>Add</button></form>
+<div id="results"></div>
+<div class="row"><input id="filter" placeholder="Filter my list"><button id="surprise">Surprise Me</button></div>
+<div class="grid" id="grid"></div>
+<div class="foot"><span id="status"></span><button id="gear">Settings</button></div>
+</main>
+<dialog id="set">
+<label>TMDB API key<input id="k" type="password"></label>
+<label>Apps Script URL<input id="u"></label>
+<label>Sync password<input id="p" type="password"></label>
+<div class="row"><button id="save">Save</button><button id="exp">Export</button><button id="imp">Import</button><button id="close">Close</button></div>
+<input type="file" id="file" accept=".json" hidden>
+<p class="dim">This product uses the TMDB API but is not endorsed or certified by TMDB.</p></dialog>
+<dialog id="pick"></dialog>
+<script>
+const $=id=>document.getElementById(id);
+const load=(k,d)=>{try{return JSON.parse(localStorage[k])??d}catch(e){return d}};
+const keep=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){}};
+let items=load('wl_items',[]),info=load('wl_info',{}),cfg=load('wl_cfg',{}),tab='movie',sub='todo',found=[],timer,busy=false,again=false;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const today=()=>new Date().toLocaleDateString('sv');
+const api=async(path,q='')=>{const r=await fetch(`https://api.themoviedb.org/3/${path}?api_key=${encodeURIComponent(cfg.k)}${q}`);if(!r.ok)throw 0;return r.json()};
+const status=t=>$('status').textContent=t;
+function change(it){it.updated=Date.now();keep('wl_items',items);render();clearTimeout(timer);timer=setTimeout(sync,1200)}
+function merge(list){const m=new Map(items.map(i=>[i.id,i]));for(const i of list){if(i&&i.id&&(!m.has(i.id)||i.updated>m.get(i.id).updated))m.set(i.id,i)}items=[...m.values()];keep('wl_items',items)}
+async function sync(){
+ if(!cfg.u||!cfg.p){status('Saved on this device only');return}
+ if(busy){again=true;return}busy=true;status('Syncing…');
+ try{const r=await(await fetch(cfg.u,{method:'POST',body:JSON.stringify({password:cfg.p,items})})).json();
+  if(r.error){status(r.error)}else{merge(r.items);render();status('Synced');refresh()}
+ }catch(e){status('Offline. Will sync later')}
+ busy=false;if(again){again=false;sync()}}
+async function refresh(){
+ if(!cfg.k)return;
+ for(const i of items.filter(i=>i.type==='tv'&&i.tmdb&&!i.deleted)){
+  if(info[i.id]&&Date.now()-info[i.id].at<216e5)continue;
+  try{const d=await api('tv/'+i.tmdb);info[i.id]={at:Date.now(),next:d.next_episode_to_air,last:d.last_episode_to_air};keep('wl_info',info);render()}catch(e){}
+ }}
+const isNew=i=>{const l=info[i.id]?.last;return !!l?.air_date&&Date.now()-new Date(l.air_date)<12096e5&&(l.season_number>i.s||(l.season_number===i.s&&l.episode_number>i.e))};
+const epText=x=>`S${x.season_number} E${x.episode_number}, ${esc(x.air_date)}`;
+function render(){
+ const nav=(el,list,cur)=>$(el).innerHTML=list.map(([v,t])=>`<button data-${el}="${v}" class="${v===cur?'on':''}">${t}</button>`).join('');
+ nav('tabs',[['movie','Movies'],['tv','Series']],tab);
+ nav('subs',[['todo','To Watch'],['done','Watched'],...(tab==='tv'?[['soon','Coming Soon']]:[])],sub);
+ const f=$('filter').value.toLowerCase();
+ let list=items.filter(i=>!i.deleted&&i.type===tab&&i.title.toLowerCase().includes(f));
+ if(sub==='soon')list=list.filter(i=>info[i.id]?.next?.air_date>=today()).sort((a,b)=>info[a.id].next.air_date.localeCompare(info[b.id].next.air_date));
+ else list=list.filter(i=>!!i.watched===(sub==='done')).sort((a,b)=>b.updated-a.updated);
+ $('grid').innerHTML=list.map(i=>{const n=info[i.id]?.next;return `<article class="card" data-id="${esc(i.id)}">
+ <div class="poster" style="${/^\/[\w.-]+$/.test(i.poster)?`background-image:url(https://image.tmdb.org/t/p/w342${i.poster})`:''}">${i.poster?'':esc(i.title)}${i.type==='tv'&&isNew(i)?'<span class="badge">New Episode</span>':''}</div>
+ <div class="info"><b>${esc(i.title)}</b><span class="dim">${esc(i.year)} ${i.score?'⭐ '+esc(i.score):''}</span>
+ ${i.note?`<span>${esc(i.note)}</span>`:''}${n?`<span>Next: ${epText(n)}</span>`:''}
+ ${i.type==='tv'?['s','e'].map(k=>`<div class="ep">${k==='s'?'Season':'Episode'} ${+i[k]}<span><button data-a="${k}-">−</button> <button data-a="${k}+">+</button></span></div>`).join(''):''}
+ ${i.watched?`<span class="dim">Watched ${esc(i.watched)}</span><div class="stars">${[1,2,3,4,5].map(x=>`<button data-a="r${x}">${x<=i.rating?'★':'☆'}</button>`).join('')}</div>`:''}
+ <button data-a="w" class="${i.watched?'':'on'}">${i.watched?'Move back':'Watched'}</button>
+ <div class="row"><button data-a="n">Note</button><button data-a="x">Delete</button></div></div></article>`}).join('')||'<p class="dim">Nothing here yet.</p>';
+}
+function addItem(o){const id=o.tmdb?tab+'-'+o.tmdb:'m'+Date.now();const old=items.find(i=>i.id===id);
+ let it=old;if(old&&!old.deleted){status('Already in your list')}else{it={id,type:tab,s:1,e:0,rating:0,watched:'',note:'',...o,deleted:false};items=items.filter(i=>i.id!==id).concat(it);sub='todo';change(it);refresh()}
+ $('results').innerHTML='';$('q').value=''}
+$('add').onsubmit=async ev=>{ev.preventDefault();const q=$('q').value.trim();if(!q)return;
+ if(!cfg.k)return addItem({title:q});
+ try{found=(await api('search/'+tab,'&query='+encodeURIComponent(q))).results.slice(0,6)}catch(e){found=[];status('Search failed. Check API key or internet')}
+ $('results').innerHTML=found.map((r,n)=>`<div data-n="${n}">${r.poster_path?`<img src="https://image.tmdb.org/t/p/w92${esc(r.poster_path)}" alt="">`:''}<span>${esc(r.title||r.name)} (${esc((r.release_date||r.first_air_date||'').slice(0,4))})</span></div>`).join('')+`<div data-n="-1">Add “${esc(q)}” without poster</div>`};
+$('results').onclick=ev=>{const d=ev.target.closest('[data-n]');if(!d)return;const r=found[d.dataset.n];
+ addItem(r?{tmdb:r.id,title:r.title||r.name,poster:r.poster_path||'',year:(r.release_date||r.first_air_date||'').slice(0,4),score:r.vote_average?r.vote_average.toFixed(1):''}:{title:$('q').value.trim()})};
+$('tabs').onclick=ev=>{const v=ev.target.dataset.tabs;if(v){tab=v;sub='todo';$('results').innerHTML='';render()}};
+$('subs').onclick=ev=>{const v=ev.target.dataset.subs;if(v){sub=v;render()}};
+$('grid').onclick=ev=>{const a=ev.target.dataset.a;if(!a)return;const card=ev.target.closest('.card'),i=items.find(x=>x.id===card.dataset.id);
+ if(a==='w'){card.classList.add('bye');setTimeout(()=>{i.watched=i.watched?'':today();change(i)},350);return}
+ if(a==='x'){if(ev.target.textContent!=='Tap again'){ev.target.textContent='Tap again';return}i.deleted=true}
+ else if(a==='n'){const box=document.createElement('input');box.value=i.note;box.placeholder='Note, then press Enter';ev.target.replaceWith(box);box.focus();box.onchange=()=>{i.note=box.value;change(i)};return}
+ else if(a[0]==='r')i.rating=+a[1];
+ else i[a[0]]=Math.max(a[0]==='s'?1:0,i[a[0]]+(a[1]==='+'?1:-1));
+ change(i)};
+$('filter').oninput=render;
+$('surprise').onclick=()=>{const l=items.filter(i=>!i.deleted&&i.type===tab&&!i.watched);const i=l[Math.random()*l.length|0];$('pick').innerHTML=`<h2>${i?esc(i.title):'Your list is empty'}</h2><form method="dialog"><button>OK</button></form>`;$('pick').showModal()};
+$('gear').onclick=()=>{for(const k of['k','u','p'])$(k).value=cfg[k]||'';$('set').showModal()};
+$('save').onclick=()=>{cfg={k:$('k').value.trim(),u:$('u').value.trim(),p:$('p').value};keep('wl_cfg',cfg);$('set').close();sync();refresh()};
+$('close').onclick=()=>$('set').close();
+$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(items)],{type:'application/json'}));a.download='watchlist-backup.json';a.click()};
+$('imp').onclick=()=>$('file').click();
+$('file').onchange=async()=>{try{merge(JSON.parse(await $('file').files[0].text()));render();sync();$('set').close()}catch(e){status('That file is not a valid backup')}};
+addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync();refresh()}});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+render();sync();refresh();
+</script></body></html>

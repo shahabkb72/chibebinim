@@ -52,7 +52,7 @@ async function sync(){
  if(busy){again=true;return}busy=true;status('Syncing…');
  try{const r=await(await fetch(cfg.u,{method:'POST',body:JSON.stringify({password:cfg.p,items})})).json();
   if(r.error){status(r.error)}else{merge(r.items);render();status('Synced');refresh()}
- }catch(e){status('Offline. Will sync later')}
+ }catch(e){status('Sync failed: '+e.name+': '+e.message)}
  busy=false;if(again){again=false;sync()}}
 async function refresh(){
  if(!cfg.k)return;

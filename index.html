@@ -26,6 +26,16 @@ textarea{width:100%}.sea{width:100%;text-align:left;margin-top:8px;display:flex;
 .tick{width:40px;height:40px;border-radius:50%;flex:none;padding:0}.tick.on{background:#3ddc84;color:#062b17}
 .hit{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin-top:8px}.hit img{width:46px;border-radius:6px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.t{position:relative}.hero img{view-transition-name:p}
+.t.bye{opacity:1}.t.bye .stub{background:#f6e9cc;color:#18242a;opacity:1;transform:none;animation:fall .9s ease-in forwards}
+@keyframes fall{25%{transform:translateX(10px) rotate(6deg)}to{transform:translate(46px,150px) rotate(55deg);opacity:0}}
+.stamp{position:absolute;left:38%;top:40px;border:4px double #d63a1f;color:#d63a1f;border-radius:8px;padding:2px 10px;font:800 24px inherit;font-style:normal;letter-spacing:2px;animation:stamp .35s .15s both}
+@keyframes stamp{from{transform:scale(3) rotate(-30deg);opacity:0}to{transform:rotate(-12deg);opacity:.9}}
+#page{background:linear-gradient(var(--tint,#0d2b33),#0d2b33 750px)}
+body:before{content:"";position:fixed;inset:-20% -40% 30%;z-index:-1;background:conic-gradient(from 155deg at 50% 0,transparent,#ffe9b326 25deg,transparent 50deg);animation:beam 7s ease-in-out infinite alternate}
+@keyframes beam{from{transform:rotate(-7deg);opacity:.6}to{transform:rotate(7deg);opacity:1}}
+body:after{content:"";position:fixed;inset:0;z-index:20;pointer-events:none;opacity:.09;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+@media(prefers-reduced-motion:reduce){*,body:before{animation:none!important}}
 </style></head><body>
 <div class="wrap"><header><h1>chibebinim<i>.</i></h1><button id="gear" aria-label="Settings">⚙</button></header>
 <div class="chips" id="chips"></div><div class="chips"><input id="filter" placeholder="Find in my list"><button id="dice" aria-label="Surprise me">🎲</button></div>
@@ -60,7 +70,7 @@ const has=(i,s,e)=>i.seen?.[s]?.includes(e);
 const count=i=>Object.entries(i.seen||{}).reduce((n,[s,l])=>n+(+s?l.length:0),0);
 function card(i){const d=info[i.id]?.d,last=d?.last_episode_to_air,next=d?.next_episode_to_air;
  const isNew=last?.air_date&&Date.now()-new Date(last.air_date)<12096e5&&!has(i,last.season_number,last.episode_number);
- return `<div class="t" data-id="${esc(i.id)}">${img(i.poster,185)?`<img src="${img(i.poster,185)}" alt="">`:'<div class="no"></div>'}<div class="mid"><b>${esc(i.title)}</b>
+ return `<div class="t" data-id="${esc(i.id)}">${img(i.poster,342)?`<img src="${img(i.poster,342)}" alt="">`:'<div class="no"></div>'}<div class="mid"><b>${esc(i.title)}</b>
  <span>${esc(i.year)} ${i.score?'★ '+esc(i.score):''}</span>${isNew?'<span class="new">New episode</span>':''}
  ${sub==='soon'?`<span>S${next.season_number} E${next.episode_number} on ${esc(next.air_date)}</span>`:i.type==='tv'&&d?`<progress max="${d.number_of_episodes}" value="${count(i)}"></progress><span>${count(i)} of ${d.number_of_episodes} episodes</span>`:''}</div>
  <button class="stub" data-w aria-label="Watched">${i.watched?'↺':'✓'}</button></div>`}
@@ -126,4 +136,24 @@ addEventListener('online',sync);document.addEventListener('visibilitychange',()=
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 if(location.search==='?add'){history.replaceState(null,'','./');location.hash='add'}else if(location.hash)history.replaceState(null,'','./');
 draw();sync();refresh();
+</script><script>
+const tints={},calm=matchMedia('(prefers-reduced-motion:reduce)').matches,buzz=()=>navigator.vibrate?.(30);
+const basePage=page;
+page=()=>{basePage();const p=$('page'),i=items.find(x=>'#'+x.id===decodeURIComponent(location.hash));
+ p.style.setProperty('--tint',i&&tints[i.id]||'#0d2b33');
+ if(!i||tints[i.id]||!img(i.poster,92))return;
+ const im=new Image;im.crossOrigin='anonymous';
+ im.onload=()=>{const c=document.createElement('canvas').getContext('2d');c.drawImage(im,0,0,16,16);const d=c.getImageData(0,0,16,16).data,sum=[0,0,0];let t=0;
+  for(let k=0;k<d.length;k+=4){const v=d.slice(k,k+3),w=Math.max(...v)-Math.min(...v)+1;t+=w;v.forEach((x,n)=>sum[n]+=x*w)}
+  tints[i.id]=`rgb(${sum.map(x=>x/t*.5|0)})`;page()};
+ im.src=img(i.poster,92)+'?c'};
+$('page').onscroll=()=>{const bg=document.querySelector('.bg');if(bg&&!calm)bg.style.translate=`0 ${$('page').scrollTop*.45}px`};
+const baseClick=onclick;
+onclick=ev=>{const card=ev.target.closest('.t'),b=ev.target.closest('button');
+ if(card){const i=items.find(x=>x.id===card.dataset.id);
+  if(b){if(card.classList.contains('bye'))return;buzz();if(!i.watched)card.insertAdjacentHTML('beforeend','<em class="stamp">WATCHED</em>');card.classList.add('bye');setTimeout(()=>{i.watched=i.watched?'':today();change(i)},calm?0:900);return}
+  const im=card.querySelector('img'),go=()=>{if(im)im.style.viewTransitionName='';history.pushState(null,'','#'+i.id);open.clear();draw();$('page').scrollTop=0;details(i)};
+  if(document.startViewTransition&&!calm){if(im)im.style.viewTransitionName='p';document.startViewTransition(go)}else go();return}
+ if(b&&['w','e','all'].some(k=>k in b.dataset))buzz();
+ baseClick(ev)};
 </script></body></html>

@@ -36,6 +36,22 @@ body:before{content:"";position:fixed;inset:-20% -40% 30%;z-index:-1;background:
 @keyframes beam{from{transform:rotate(-7deg);opacity:.6}to{transform:rotate(7deg);opacity:1}}
 body:after{content:"";position:fixed;inset:0;z-index:20;pointer-events:none;opacity:.09;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
 @media(prefers-reduced-motion:reduce){*,body:before{animation:none!important}}
+
+body{padding-bottom:128px;line-height:1.4}.wrap{padding:0 16px}h1{font-size:32px;margin:16px 0 0}header+small{display:block;opacity:.7;margin-bottom:16px;font-size:13px}
+button,input,textarea{min-height:44px}button:active{transform:scale(.95)}small,.mid{font-size:13px}.mid b{font-size:20px;font-weight:800}
+.t{height:136px;margin-bottom:16px;box-shadow:0 8px 24px #02121766}.t img,.t .no{height:136px;width:88px}
+progress{width:100%;height:8px;accent-color:#ff6b4a}
+.chips{gap:8px;margin-bottom:16px}#chips button{flex:1}#dice{display:none}
+.tonight{position:relative;height:232px;border-radius:24px;margin-bottom:24px;background:#163d47 center 20%/cover;box-shadow:0 16px 32px #02121799;cursor:pointer;overflow:hidden}
+.tonight div{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:16px;background:linear-gradient(transparent 30%,#061a20f2)}
+.tonight b{font-size:32px;font-weight:800;line-height:1.1;margin-right:56px}.tonight button{position:absolute;right:12px;top:12px;background:#061a20b3;backdrop-filter:blur(8px)}
+nav{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));padding:8px;border-radius:24px;background:#081d23e6;backdrop-filter:blur(16px);box-shadow:0 8px 32px #000a;max-width:596px;margin:auto;justify-content:space-around;gap:0}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;padding:4px 0;width:64px;opacity:.7}nav .on{opacity:1;color:#ff9a82;background:#ff6b4a1f}
+nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav .plus{opacity:1;width:56px;height:56px;margin:0;justify-content:center;box-shadow:0 8px 24px #ff6b4a66,inset 0 1px 0 #fff6}
+.empty{text-align:center;padding:48px 16px}.empty span{font-size:56px}.big{box-shadow:inset 0 1px 0 #fff6}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(108px + env(safe-area-inset-bottom));max-width:480px;margin:auto;z-index:15;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 8px 8px 16px;background:#f6e9cc;color:#0d2b33;border-radius:16px;box-shadow:0 8px 24px #0008}
+.toast button{font-weight:800}
 </style></head><body>
 <div class="wrap"><header><h1>chibebinim<i>.</i></h1><button id="gear" aria-label="Settings">⚙</button></header>
 <div class="chips" id="chips"></div><div class="chips"><input id="filter" placeholder="Find in my list"><button id="dice" aria-label="Surprise me">🎲</button></div>
@@ -85,7 +101,7 @@ function draw(){
  page()}
 function page(){
  const h=decodeURIComponent(location.hash.slice(1)),p=$('page');
- if(h==='add'){if(!$('q')){p.innerHTML=`<div class="wrap"><div class="row"><button data-back>←</button><input id="q" placeholder="Movie or series name" autocomplete="off" style="flex:1"></div><div id="hits"></div></div>`;p.hidden=false;$('q').focus();$('q').oninput=search}return}
+ if(h==='add'){if(!$('q')){p.innerHTML=`<div class="wrap"><div class="row"><button data-back>←</button><input id="q" placeholder="Movie or series name" autocomplete="off" style="flex:1"></div><div id="hits"></div></div>`;p.hidden=false;$('q').focus();$('q').oninput=search;search()}return}
  if(h==='set'){if(!$('k')){p.innerHTML=`<div class="wrap"><button data-back>←</button><h2>Settings</h2>${[['k','TMDB API key','password'],['u','Apps Script URL','text'],['p','Sync password','password']].map(([k,t,y])=>`<p>${t}<input id="${k}" type="${y}" value="${esc(cfg[k])}" style="width:100%"></p>`).join('')}<div class="row"><button class="big" data-save>Save</button><button data-exp>Export</button><button data-imp>Import</button></div><small>This product uses the TMDB API but is not endorsed or certified by TMDB.</small></div>`;p.hidden=false}return}
  const i=items.find(x=>x.id===h&&!x.deleted);
  if(!i){p.hidden=true;p.innerHTML='';return}
@@ -101,9 +117,9 @@ function page(){
  p.hidden=false;p.scrollTop=top;
  $('note').onchange=()=>{i.note=$('note').value;i.updated=Date.now();keep('wl_items',items);sync()}}
 function search(){q=$('q').value.trim();clearTimeout(search.t);search.t=setTimeout(async()=>{const asked=q;let r=[];
- if(q&&cfg.k)try{r=(await api('search/multi','&query='+encodeURIComponent(q))).results.filter(x=>x.media_type!=='person').slice(0,7)}catch(e){}
+ if(cfg.k)try{r=(await api(q?'search/multi':'trending/all/week',q?'&query='+encodeURIComponent(q):'')).results.filter(x=>x.media_type!=='person').slice(0,7)}catch(e){}
  if(asked!==q||!$('hits'))return;found=r;
- $('hits').innerHTML=r.map((x,n)=>`<button class="hit" data-n="${n}">${x.poster_path?`<img src="${img(x.poster_path,92)}" alt="">`:''}<span>${esc(x.title||x.name)}<br><small>${x.media_type==='tv'?'Series':'Movie'} ${esc((x.release_date||x.first_air_date||'').slice(0,4))}</small></span></button>`).join('')+(q?`<div class="row"><button data-raw="movie">Save name as movie</button><button data-raw="tv">Save name as series</button></div>`:'')},300)}
+ $('hits').innerHTML=(!q&&r.length?'<p><small>Trending this week</small></p>':'')+r.map((x,n)=>`<button class="hit" data-n="${n}">${x.poster_path?`<img src="${img(x.poster_path,92)}" alt="">`:''}<span>${esc(x.title||x.name)}<br><small>${x.media_type==='tv'?'Series':'Movie'} ${esc((x.release_date||x.first_air_date||'').slice(0,4))}</small></span></button>`).join('')+(q?`<div class="row"><button data-raw="movie">Save name as movie</button><button data-raw="tv">Save name as series</button></div>`:'')},300)}
 let replacing;
 function add(o){const id=o.tmdb?o.type+'-'+o.tmdb:'m'+Date.now();let i=items.find(x=>x.id===id&&!x.deleted);
  const old=items.find(x=>x.id===replacing);replacing=null;
@@ -156,4 +172,36 @@ onclick=ev=>{const card=ev.target.closest('.t'),b=ev.target.closest('button');
   if(document.startViewTransition&&!calm){if(im)im.style.viewTransitionName='p';document.startViewTransition(go)}else go();return}
  if(b&&['w','e','all'].some(k=>k in b.dataset))buzz();
  baseClick(ev)};
+</script><script>
+const icon=d=>`<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`,was=new Map,picks={};
+document.querySelector('header+*').insertAdjacentHTML('beforebegin','<small id="sum"></small>');
+document.querySelector('#gear').remove();
+$('list').insertAdjacentHTML('beforebegin','<div id="top"></div>');
+function decorate(){
+ items.forEach(i=>was.set(i.id,i.watched));
+ const n=$('nav'),[m,s,u,plus]=n.children;
+ m.innerHTML=icon('M3 5h18v14H3zM7 5v14M17 5v14')+'Movies';s.innerHTML=icon('M3 7h18v13H3zM8 3l4 4 4-4')+'Series';u.innerHTML=icon('M4 6h16v15H4zM4 11h16M8 3v5M16 3v5')+'Soon';
+ plus.innerHTML=icon('M12 5v14M5 12h14');n.insertBefore(plus,u);
+ n.insertAdjacentHTML('beforeend','<button id="gear">'+icon('M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4')+'Settings</button>');
+ const all=items.filter(i=>!i.deleted&&i.type===tab),todo=all.filter(i=>!i.watched),f=$('filter').value;
+ $('sum').textContent=sub==='soon'?'New episodes on the way':`${todo.length} to watch, ${all.length-todo.length} watched`;
+ $('filter').parentNode.hidden=!f&&all.length<6;
+ let p=todo.find(i=>i.id===picks[tab])||todo[Math.random()*todo.length|0];
+ if(sub!=='todo'||f||!p)$('top').innerHTML='';
+ else{picks[tab]=p.id;const back=img(info[p.id]?.d?.backdrop_path,780)||img(p.poster,342);
+  $('top').innerHTML=`<div class="tonight" data-id="${esc(p.id)}" style="background-image:url(${back})"><div><small>Tonight's pick</small><b>${esc(p.title)}</b></div>${todo.length>1?'<button data-shuffle>Another</button>':''}</div>`;details(p)}
+ if(!$('list').querySelector('.t'))$('list').innerHTML=f?'<p class="empty">No match in your list.</p>':sub==='todo'?'<div class="empty"><span>🍿</span><p>Heard about something good? Save it before you forget.</p><button class="big" data-add>Add a title</button></div>':`<p class="empty">${sub==='done'?'Tear your first ticket and it lands here.':'No upcoming episodes yet.'}</p>`}
+const oldDraw=draw;draw=()=>{oldDraw();decorate()};$('filter').oninput=()=>draw();
+let toastTimer;
+function toast(text,undo){document.querySelector('.toast')?.remove();const t=document.createElement('div');t.className='toast';t.innerHTML=`<span>${esc(text)}</span>${undo??''}`;document.body.append(t);clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.remove(),4000)}
+const oldChange=change;change=i=>{const before=was.get(i.id);oldChange(i);if(i.deleted)return;
+ if(before===undefined)toast(`Saved: ${i.title}`);
+ else if(before!==i.watched)toast(i.watched?`Watched: ${i.title}`:'Back on your list',`<button data-undo="${esc(i.id)}" data-v="${esc(before)}">Undo</button>`)};
+const oldClick=onclick;
+onclick=ev=>{const b=ev.target.closest('button'),c=ev.target.closest('.tonight');
+ if(b&&'shuffle'in b.dataset){const l=items.filter(i=>!i.deleted&&!i.watched&&i.type===tab&&i.id!==picks[tab]);picks[tab]=l[Math.random()*l.length|0]?.id;draw()}
+ else if(b&&b.dataset.undo){const i=items.find(x=>x.id===b.dataset.undo);i.watched=b.dataset.v;change(i)}
+ else if(c){open.clear();location.hash=c.dataset.id;details(items.find(x=>x.id===c.dataset.id))}
+ else oldClick(ev)};
+draw();
 </script></body></html>
